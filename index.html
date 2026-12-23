@@ -14,13 +14,21 @@ try {
   if (owTheme === "light" || owTheme === "dark") document.documentElement.dataset.theme = owTheme;
 } catch (e) { /* private mode: stay dark */ }
 </script>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=20261223-3">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Oxford Words">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261223-3">
+<style>
+/* Critical theme guard: applied before first paint and wins over any stale
+   cached stylesheet, so dark can never render with the old light palette. */
+html{background:#060e1c;color-scheme:dark}
+html[data-theme="dark"]{--bg:#060e1c!important;--card:#0d1c34!important;--text:#eef3fb!important;--muted:#9db0cc!important;--border:#21365c!important;--btn-bg:#13294c!important;--input-bg:#0a1830!important;--tile:#0b1a31!important;--nav-bg:#081426!important;--topbar:#050d1a!important;color-scheme:dark}
+html[data-theme="dark"] body{background:#060e1c!important;color:#eef3fb!important}
+html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -278,10 +286,10 @@ try {
   <button data-view="settings"><span>⚙️</span>الإعدادات</button>
 </nav>
 
-<script src="data.js"></script>
-<script src="app.js"></script>
-<script src="firebase-config.js"></script>
-<script src="auth.js"></script>
-<script src="pwa.js"></script>
+<script src="data.js?v=20261223-3"></script>
+<script src="app.js?v=20261223-3"></script>
+<script src="firebase-config.js?v=20261223-3"></script>
+<script src="auth.js?v=20261223-3"></script>
+<script src="pwa.js?v=20261223-3"></script>
 </body>
 </html>

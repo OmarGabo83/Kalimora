@@ -5,9 +5,20 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () {
-        /* Offline support is a bonus; the app works without it. */
+      // Versioned registration + explicit update check, so a stale
+      // service worker/cache is replaced on this visit, not within 24h.
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadController || reloading) return;
+        reloading = true;
+        window.location.reload();
       });
+      navigator.serviceWorker.register("sw.js?v=20261223-3")
+        .then(function (reg) { return reg.update(); })
+        .catch(function () {
+          /* Offline support is a bonus; the app works without it. */
+        });
     });
   }
 

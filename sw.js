@@ -1,16 +1,17 @@
 /* Oxford Words service worker — offline app shell, safe updates.
    Bump CACHE_VERSION whenever shell files change. */
-const CACHE_VERSION = "oxford-words-v2";
+const CACHE_VERSION = "oxford-words-v3";
+const ASSET_VERSION = "20261223-3";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
-  "./data.js",
-  "./pwa.js",
-  "./firebase-config.js",
-  "./auth.js",
-  "./manifest.webmanifest",
+  "./styles.css?v=" + ASSET_VERSION,
+  "./app.js?v=" + ASSET_VERSION,
+  "./data.js?v=" + ASSET_VERSION,
+  "./pwa.js?v=" + ASSET_VERSION,
+  "./firebase-config.js?v=" + ASSET_VERSION,
+  "./auth.js?v=" + ASSET_VERSION,
+  "./manifest.webmanifest?v=" + ASSET_VERSION,
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
@@ -20,7 +21,7 @@ const APP_SHELL = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: "reload" }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -71,8 +72,26 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets (JS/CSS/data/icons): stale-while-revalidate —
-  // instant from cache, refreshed in the background for next visit.
+  // Code assets (CSS/JS): network-first bypassing the HTTP cache, so a
+  // new index.html can never be paired with a stale stylesheet/script
+  // (that mismatch rendered the dark theme light). Cached copy is the
+  // offline fallback only.
+  if (/\.(css|js)$/.test(url.pathname)) {
+    event.respondWith(
+      fetch(request, { cache: "reload" })
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request, { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  // Remaining assets (data/icons): stale-while-revalidate.
   event.respondWith(
     caches.match(request).then((cached) => {
       const network = fetch(request)
