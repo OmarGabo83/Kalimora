@@ -25,6 +25,20 @@ collocations, phrasal verbs, idioms, and word families.
   your daily goal, XP, or accuracy.
 - Arabic RTL interface, mobile-first, no account needed.
 
+## Install it as an app (PWA)
+
+Oxford Words is a Progressive Web App — free to install, works offline after the
+first visit, and your progress stays saved on your own device.
+
+- **Android (Chrome):** open the [live demo](https://omargabo83.github.io/Oxford-Words/)
+  and tap **تثبيت التطبيق** (Install) in the app, or use the browser menu ⋮ →
+  "Install app" / "Add to Home screen".
+- **iPhone (Safari):** open the live demo, tap the **Share** button ⬆️, then
+  **Add to Home Screen**.
+- **Desktop (Chrome/Edge):** click the install icon in the address bar.
+
+Installed or not, everything works the same and your data never leaves your device.
+
 ## Privacy
 
 Everything — progress, streak, settings, and your custom words — is saved **only in
