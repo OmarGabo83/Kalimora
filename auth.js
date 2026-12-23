@@ -6,7 +6,10 @@
  * loaded at all and the login screen honestly says sign-in is not set up yet.
  * Once Omar pastes his free Firebase web config there, this file loads the
  * Firebase modular SDK from Google's CDN and enables:
- *   - "تسجيل الدخول باستخدام Google" (popup, redirect fallback on mobile)
+ *   - "تسجيل الدخول باستخدام Google" (popup first on every device;
+ *     redirect only if the popup is blocked — redirect across the
+ *     github.io <-> firebaseapp.com boundary loses auth state under
+ *     third-party storage partitioning, which is exactly the bug Omar hit)
  *   - progress/settings/custom-words sync to Firestore users/{uid}
  *   - a users/{uid} record (createdAt/lastSeenAt) so Omar can count users
  *     in the Firebase console (Authentication / Firestore / Analytics)
@@ -225,8 +228,13 @@
       import(base + "firebase-firestore.js"),
     ]);
     const app = appMod.initializeApp(cfg);
+    const auth = authMod.getAuth(app);
+    // Persist the session in this origin's local storage explicitly, so a
+    // signed-in user stays signed in across reloads on github.io.
+    try { await authMod.setPersistence(auth, authMod.browserLocalPersistence); }
+    catch (err) { console.warn("Kalimora: could not set auth persistence.", err); }
     fb = {
-      auth: authMod.getAuth(app),
+      auth,
       db: fsMod.getFirestore(app),
       GoogleAuthProvider: authMod.GoogleAuthProvider,
       signInWithPopup: authMod.signInWithPopup,
@@ -248,11 +256,34 @@
       msg.textContent = "قفلت نافذة تسجيل الدخول قبل ما تكمل. جرب تاني أو كمّل كضيف.";
     } else if (code === "auth/unauthorized-domain") {
       msg.textContent = "الدومين ده لسه مش مضاف في إعدادات Firebase (Authorized domains). كمّل كضيف دلوقتي.";
+    } else if (code === "auth/network-request-failed") {
+      msg.textContent = "النت قطع أثناء تسجيل الدخول. اتأكد من الاتصال وجرب تاني، أو كمّل كضيف.";
+    } else if (code === "auth/web-storage-unsupported" || code === "auth/operation-not-supported-in-this-environment") {
+      msg.textContent = "المتصفح ده مانع حفظ جلسة الدخول. افتح التطبيق في Chrome أو Safari العادي وجرب تاني، أو كمّل كضيف.";
+    } else if (code === "auth/internal-error") {
+      msg.textContent = "حصل خطأ داخلي في خدمة تسجيل الدخول. جرب تاني بعد شوية، أو كمّل كضيف وتقدمك محفوظ على جهازك.";
     } else {
       console.warn("Kalimora sign-in failed:", err);
       msg.textContent = "حصلت مشكلة في تسجيل الدخول. جرب تاني، أو كمّل كضيف وتقدمك محفوظ على جهازك.";
     }
     renderAccount();
+  }
+
+  // Reflect a signed-in user in every UI slot IMMEDIATELY, then sync in the
+  // background. (Before, the UI only updated after sync finished — and on
+  // mobile the redirect flow never delivered a user at all.)
+  let welcomedUid = null;
+  function applySignedIn(u, fromLoginAction) {
+    if (!u) return;
+    user = u;
+    delete $("#login-msg").dataset.keep;
+    renderAccount();
+    syncOnLogin(u); // background; renderAccount again when done
+    if (fromLoginAction && welcomedUid !== u.uid) {
+      welcomedUid = u.uid;
+      window.OW_APP.toast("أهلًا بيك 👋 تقدمك دلوقتي محفوظ على حسابك.");
+      window.OW_APP.showHome();
+    }
   }
 
   async function signIn() {
@@ -262,22 +293,21 @@
     try {
       await loadFirebase();
       const provider = new fb.GoogleAuthProvider();
-      const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent) ||
-        window.matchMedia("(display-mode: standalone)").matches;
-      if (isMobile) {
-        await fb.signInWithRedirect(fb.auth, provider); // page navigates away
-        return;
-      }
+      // Popup FIRST on every device, including mobile and the installed
+      // PWA. Redirect sign-in crosses github.io -> firebaseapp.com and
+      // back; third-party storage partitioning drops the auth state on
+      // that round trip, so Omar signed in and the app stayed signed out.
       try {
-        await fb.signInWithPopup(fb.auth, provider);
+        const result = await fb.signInWithPopup(fb.auth, provider);
+        if (result && result.user) applySignedIn(result.user, true);
       } catch (err) {
-        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+        if (err && err.code === "auth/popup-blocked") {
+          // Last resort only: popup truly blocked by the browser.
           await fb.signInWithRedirect(fb.auth, provider);
           return;
         }
         throw err;
       }
-      // onAuthStateChanged finishes the job (sync + go home).
     } catch (err) {
       loginError(err);
     } finally {
@@ -289,6 +319,7 @@
   async function signOutUser() {
     if (!fb) return;
     try { await fb.signOut(fb.auth); } catch (err) { console.warn(err); }
+    user = null; welcomedUid = null; syncNote = ""; renderAccount();
     // Local progress stays on this device; only the account link ends.
     window.OW_APP.toast("سجلت خروجك. تقدمك لسه محفوظ على جهازك.");
   }
@@ -298,21 +329,23 @@
   if (configured) {
     loadFirebase()
       .then(async () => {
-        try { await fb.getRedirectResult(fb.auth); } catch (err) { loginError(err); }
-        fb.onAuthStateChanged(fb.auth, async (u) => {
-          const wasGuest = !user;
-          user = u;
+        // Listener first, so no auth state change is ever missed while we
+        // check for a redirect result.
+        fb.onAuthStateChanged(fb.auth, (u) => {
           if (u) {
-            await syncOnLogin(u);
-            if (wasGuest && !$("#view-login").hidden) {
-              window.OW_APP.toast("أهلًا بيك 👋 تقدمك دلوقتي محفوظ على حسابك.");
-              window.OW_APP.showHome();
-            }
+            const onLoginScreen = !$("#view-login").hidden;
+            applySignedIn(u, onLoginScreen);
           } else {
+            user = null;
+            welcomedUid = null;
             syncNote = "";
+            renderAccount();
           }
-          renderAccount();
         });
+        try {
+          const result = await fb.getRedirectResult(fb.auth);
+          if (result && result.user) applySignedIn(result.user, true);
+        } catch (err) { loginError(err); }
       })
       .catch((err) => {
         console.warn("Kalimora: Firebase failed to load, guest mode continues.", err);
