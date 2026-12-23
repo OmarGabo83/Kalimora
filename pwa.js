@@ -14,7 +14,7 @@
         reloading = true;
         window.location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261223-5")
+      navigator.serviceWorker.register("sw.js?v=20261223-6")
         .then(function (reg) { return reg.update(); })
         .catch(function () {
           /* Offline support is a bonus; the app works without it. */

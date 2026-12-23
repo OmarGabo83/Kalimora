@@ -27,6 +27,7 @@
   let user = null;          // Firebase user when signed in
   let fb = null;            // loaded Firebase modules + instances
   let applyingCloud = false;
+  let syncing = false;      // login sync in flight: suppress debounced pushes
   let pushTimer = null;
   let syncNote = "";        // Arabic status line shown under the account
 
@@ -156,14 +157,25 @@
   // app.js calls this on every local save; debounce so we don't spam Firestore.
   window.OW_AUTH = {
     onLocalSave() {
-      if (!user || applyingCloud) return;
+      if (!user || applyingCloud || syncing) return;
       clearTimeout(pushTimer);
       pushTimer = setTimeout(pushCloud, 2500);
     },
   };
 
   async function syncOnLogin(u) {
+    syncing = true;
+    try { await syncOnLoginInner(u); } finally { syncing = false; }
+  }
+  async function syncOnLoginInner(u) {
     const ref = fb.doc(fb.db, "users", u.uid);
+    // Progress on this browser belongs to a DIFFERENT account: never let
+    // this account inherit or upload it. Start from this account's cloud.
+    const owner = window.OW_APP.getOwner();
+    if (owner && owner !== u.uid) {
+      window.OW_APP.resetLocal();
+    }
+    window.OW_APP.setOwner(u.uid);
     const local = window.OW_APP.getState();
     try {
       const snap = await fb.getDoc(ref);
@@ -317,11 +329,20 @@
   $("#btn-google-login").addEventListener("click", signIn);
 
   async function signOutUser() {
-    if (!fb) return;
+    if (!fb || !user) return;
+    // Privacy on shared devices: signing out clears progress from THIS
+    // browser so the next account/person can never inherit it. The
+    // account copy in the cloud is untouched and returns on sign-in.
+    const ok = confirm("تسجيل الخروج هيمسح تقدمك من الجهاز ده عشان محدش غيرك يرثه، وتقدمك هيفضل محفوظ على حسابك ويرجع أول ما تسجل دخولك تاني. متأكد؟");
+    if (!ok) return;
+    clearTimeout(pushTimer);
+    await pushCloud(); // final sync before wiping local
     try { await fb.signOut(fb.auth); } catch (err) { console.warn(err); }
-    user = null; welcomedUid = null; syncNote = ""; renderAccount();
-    // Local progress stays on this device; only the account link ends.
-    window.OW_APP.toast("سجلت خروجك. تقدمك لسه محفوظ على جهازك.");
+    user = null; welcomedUid = null; syncNote = "";
+    window.OW_APP.resetLocal();
+    renderAccount();
+    window.OW_APP.toast("سجلت خروجك ومسحنا تقدمك من الجهاز ده. تقدمك محفوظ على حسابك.");
+    window.OW_APP.showHome();
   }
 
   /* ---------- init ---------- */

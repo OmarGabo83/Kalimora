@@ -174,3 +174,46 @@ label.check input{width:auto;margin:0}
 .account-row .who span{color:var(--muted);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .sync-status{font-size:.82rem;color:var(--muted)}
 .sync-status.ok{color:var(--green)}
+
+/* ---- QA fixes 2026-12-23: touch targets, small screens, bidi, a11y ---- */
+.btn{min-height:44px}
+.btn-small{min-height:44px;padding:.55rem .85rem}
+.chip{min-height:44px;padding:.6rem 1rem;flex:0 0 auto}
+.speak-btn{min-height:44px;padding:.65rem 1.05rem}
+.account-btn{min-height:44px;white-space:nowrap;padding:.45rem .8rem}
+.pill{display:inline-flex;align-items:center;min-height:36px;white-space:nowrap}
+.topbar{gap:.5rem;padding:.5rem .7rem}
+.brand{flex:0 1 auto;min-width:0}
+.top-stats{align-items:center;flex:0 0 auto}
+select,input[type=search],input:not([type]),input[type=text],textarea{min-height:44px}
+label.check{min-height:44px}
+label.check input{width:22px;height:22px;flex:0 0 auto}
+.file-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.kind-tile{min-height:64px}
+.lib-item{min-height:56px}
+.lib-item:focus-visible,.chip:focus-visible,.btn:focus-visible,.speak-btn:focus-visible,
+.account-btn:focus-visible,.kind-tile:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.grade-row .btn{min-height:52px}
+.bottomnav button{min-height:56px}
+.mode-row{scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(to left,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%);
+  mask-image:linear-gradient(to left,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)}
+.mode-row::-webkit-scrollbar{display:none}
+.num,.hero-numbers strong,#study-count{direction:ltr;unicode-bidi:isolate}
+bdi{unicode-bidi:isolate}
+.dot.known{background:var(--gold)}
+.heat.frozen{background:transparent;border:1px dashed var(--blue)}
+.btn-danger{background:var(--red);border-color:var(--red);color:#fff}
+.dt-edit{margin-top:1rem;border-top:1px solid var(--border);padding-top:.9rem;text-align:right}
+.dt-edit h3{margin:.2rem 0 .7rem;font-size:.98rem}
+@media (max-width:430px){
+  .brand-name{font-size:.98rem}
+  .pill{padding:.2rem .5rem;font-size:.8rem}
+  .account-btn{padding:.45rem .65rem;font-size:.82rem}
+  .topbar{padding:.5rem .55rem}
+}
+@media (max-width:380px){
+  #pill-xp{display:none} /* keep sign-in on one line at 360px */
+  .brand-name{display:none}
+  .brand-mark{width:36px;height:36px}
+}

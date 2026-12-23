@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kalimora — احفظ كلمات الإنجليزي صح</title>
-<meta name="description" content="تطبيق مجاني لحفظ كلمات من قوائم Oxford 5000 من A1 إلى C1 مع عبارات وتراكيب وأفعال مركبة، باسترجاع قبل كشف المعنى ومراجعة متباعدة ونطق. تقدمك يتحفظ في متصفحك فقط.">
+<meta name="description" content="تطبيق مجاني لحفظ كلمات من قوائم Oxford 5000 من A1 إلى C1 مع عبارات وتراكيب وأفعال مركبة، باسترجاع قبل كشف المعنى ومراجعة متباعدة ونطق. تقدمك يتحفظ على جهازك، أو على حسابك لو سجلت دخولك بجوجل.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b1f3a'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='%23d4af37' font-family='Georgia,serif' font-weight='bold'%3EK%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#060e1c">
 <script>
@@ -14,13 +14,13 @@ try {
   if (owTheme === "light" || owTheme === "dark") document.documentElement.dataset.theme = owTheme;
 } catch (e) { /* private mode: stay dark */ }
 </script>
-<link rel="manifest" href="manifest.webmanifest?v=20261223-5">
+<link rel="manifest" href="manifest.webmanifest?v=20261223-6">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kalimora">
-<link rel="stylesheet" href="styles.css?v=20261223-5">
+<link rel="stylesheet" href="styles.css?v=20261223-6">
 <style>
 /* Critical theme guard: applied before first paint and wins over any stale
    cached stylesheet, so dark can never render with the old light palette. */
@@ -103,13 +103,13 @@ html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
     <div class="study-head">
       <button class="btn btn-ghost btn-small" id="btn-exit-study">✕ خروج</button>
       <div class="study-progress"><div id="study-progress-bar"></div></div>
-      <span id="study-count"></span>
+      <span id="study-count" dir="ltr"></span>
     </div>
-    <div class="mode-row" id="mode-row">
-      <button data-mode="recall" class="chip active">استرجاع</button>
-      <button data-mode="type" class="chip">اكتبها من المعنى</button>
-      <button data-mode="cloze" class="chip">ملء فراغ</button>
-      <button data-mode="dictation" class="chip">سماع وكتابة</button>
+    <div class="mode-row" id="mode-row" role="group" aria-label="أوضاع الدراسة">
+      <button data-mode="recall" class="chip active" aria-pressed="true">استرجاع</button>
+      <button data-mode="type" class="chip" aria-pressed="false">اكتبها من المعنى</button>
+      <button data-mode="cloze" class="chip" aria-pressed="false">ملء فراغ</button>
+      <button data-mode="dictation" class="chip" aria-pressed="false">سماع وكتابة</button>
     </div>
     <div class="flashcard card" id="flashcard"></div>
     <div class="grade-row" id="grade-row" hidden>
@@ -165,7 +165,7 @@ html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
     </form>
     <div class="card">
       <h2>إضافة جماعية</h2>
-      <p class="hint">الصق قائمة، كل سطر: الكلمة ثم فاصلة أو تاب ثم المعنى. مثال: <span dir="ltr">achieve, يحقق</span></p>
+      <p class="hint">الصق قائمة، كل سطر كلمة واحدة: الكلمة ثم المعنى بالعربي. الفواصل جوه التعبير الإنجليزي عادي. مثال: <span dir="ltr">achieve, يحقق</span> أو <span dir="ltr">take care, please, اعتني بنفسك</span></p>
       <textarea id="bulk-text" rows="5" dir="ltr" placeholder="achieve, يحقق&#10;reluctant, متردد"></textarea>
       <button class="btn btn-ghost" id="btn-bulk">ضيف القائمة كلها</button>
       <p class="hint" id="bulk-msg"></p>
@@ -214,7 +214,7 @@ html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
           <option value="light">فاتح ☀️</option>
         </select>
       </label>
-      <label>أقصى مراجعات في الجلسة
+      <label>أقصى عدد كروت في الجلسة كلها (مراجعات + جديد)
         <select id="set-cap"><option>20</option><option>40</option><option selected>60</option><option>100</option><option>200</option></select>
       </label>
       <label>سرعة النطق
@@ -231,6 +231,8 @@ html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
         <label class="btn btn-ghost file-btn">استيراد نسخة<input type="file" id="import-file" accept=".json" hidden></label>
       </div>
       <p class="hint" id="data-msg"></p>
+      <h2>الخصوصية</h2>
+      <p class="hint">كضيف، تقدمك على جهازك بس. لو سجلت دخولك بجوجل، بنحفظ نسخة من تقدمك وكلماتك الخاصة على حسابك (Firebase) عشان توصلك على أي جهاز، وتسجيل الخروج بيمسح التقدم من الجهاز ده. بنستخدم Google Analytics لعدّ الزيارات وإحصائيات استخدام عامة تساعدنا نحسّن التطبيق، من غير ما نبيع بياناتك أو نشارك تقدمك مع حد.</p>
     </div>
     <div class="card install-card" hidden>
       <h2>📱 تثبيت التطبيق</h2>
@@ -263,7 +265,7 @@ html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
 </main>
 
 <!-- Placement modal -->
-<div class="modal" id="placement-modal" hidden>
+<div class="modal" id="placement-modal" hidden role="dialog" aria-modal="true" aria-label="اختبار تحديد مستوى سريع">
   <div class="modal-box card">
     <h2>اختبار تحديد مستوى سريع</h2>
     <p class="hint">هنعرض لك 25 كلمة من مستويات مختلفة. قول بصراحة: تعرف معناها ولا لا؟</p>
@@ -272,11 +274,11 @@ html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
 </div>
 
 <!-- Card detail modal -->
-<div class="modal" id="detail-modal" hidden>
+<div class="modal" id="detail-modal" hidden role="dialog" aria-modal="true" aria-label="تفاصيل الكلمة">
   <div class="modal-box card" id="detail-body"></div>
 </div>
 
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <nav class="bottomnav">
   <button data-view="home" class="active"><span>🏠</span>الرئيسية</button>
@@ -286,10 +288,10 @@ html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
   <button data-view="settings"><span>⚙️</span>الإعدادات</button>
 </nav>
 
-<script src="data.js?v=20261223-5"></script>
-<script src="app.js?v=20261223-5"></script>
-<script src="firebase-config.js?v=20261223-5"></script>
-<script src="auth.js?v=20261223-5"></script>
-<script src="pwa.js?v=20261223-5"></script>
+<script src="data.js?v=20261223-6"></script>
+<script src="app.js?v=20261223-6"></script>
+<script src="firebase-config.js?v=20261223-6"></script>
+<script src="auth.js?v=20261223-6"></script>
+<script src="pwa.js?v=20261223-6"></script>
 </body>
 </html>
