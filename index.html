@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oxford Words — احفظ كلمات الإنجليزي صح</title>
+<meta name="description" content="تطبيق مجاني لحفظ كلمات Oxford 5000 من A1 إلى C1 مع عبارات وتراكيب وأفعال مركبة، باسترجاع قبل كشف المعنى ومراجعة متباعدة ونطق. تقدمك يتحفظ في متصفحك فقط.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b1f3a'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='%23d4af37' font-family='Georgia,serif' font-weight='bold'%3EO%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">O</span><span class="brand-name">Oxford Words</span></div>
+  <div class="top-stats">
+    <span class="pill" id="pill-streak" title="أيام متتالية">🔥 0</span>
+    <span class="pill" id="pill-xp" title="نقاط خبرة">⭐ 0</span>
+  </div>
+</header>
+
+<main id="app">
+  <!-- HOME -->
+  <section class="view" id="view-home">
+    <div class="hero card">
+      <h1>احفظ الكلمة مرة، وافتكرها على طول</h1>
+      <p class="hero-sub">كلمات Oxford 5000 من A1 إلى C1، مع أشهر العبارات والتراكيب والأفعال المركبة — باسترجاع قبل كشف المعنى، ومراجعة متباعدة، ونطق.</p>
+      <div class="hero-grid">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="goal-ring" cx="60" cy="60" r="52"/></svg>
+          <div class="ring-center"><strong id="goal-done">0</strong><span id="goal-total">/ 10 اليوم</span></div>
+        </div>
+        <div class="hero-numbers">
+          <div><strong id="stat-due">0</strong><span>مراجعة مستحقة</span></div>
+          <div><strong id="stat-learned">0</strong><span>كلمة بدأتها</span></div>
+          <div><strong id="stat-mastered">0</strong><span>أتقنتها</span></div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-big" id="btn-start">ابدأ جلسة النهاردة</button>
+      <button class="btn btn-ghost" id="btn-resume" hidden>كمّل الجلسة من مكان ما وقفت</button>
+      <p class="hint" id="home-hint"></p>
+    </div>
+
+    <div class="card">
+      <h2>مستواك وهدفك</h2>
+      <div class="row">
+        <label>مستوى التركيز
+          <select id="sel-level">
+            <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option>
+          </select>
+        </label>
+        <label>كلمات جديدة في اليوم
+          <select id="sel-goal">
+            <option>5</option><option>10</option><option>15</option><option>20</option><option>30</option>
+          </select>
+        </label>
+      </div>
+      <div class="progress-line"><div id="level-progress-bar"></div></div>
+      <p class="hint" id="level-progress-text"></p>
+      <button class="btn btn-ghost" id="btn-placement">مش عارف مستواك؟ اعمل اختبار تحديد مستوى سريع</button>
+    </div>
+
+    <div class="card">
+      <h2>أقسام المكتبة</h2>
+      <div class="kind-grid" id="kind-grid"></div>
+    </div>
+  </section>
+
+  <!-- STUDY -->
+  <section class="view" id="view-study" hidden>
+    <div class="study-head">
+      <button class="btn btn-ghost btn-small" id="btn-exit-study">✕ خروج</button>
+      <div class="study-progress"><div id="study-progress-bar"></div></div>
+      <span id="study-count"></span>
+    </div>
+    <div class="mode-row" id="mode-row">
+      <button data-mode="recall" class="chip active">استرجاع</button>
+      <button data-mode="type" class="chip">اكتبها من المعنى</button>
+      <button data-mode="cloze" class="chip">ملء فراغ</button>
+      <button data-mode="dictation" class="chip">سماع وكتابة</button>
+    </div>
+    <div class="flashcard card" id="flashcard"></div>
+    <div class="grade-row" id="grade-row" hidden>
+      <button class="btn grade-forgot" data-grade="forgot">نسيتها</button>
+      <button class="btn grade-hard" data-grade="hard">صعبة</button>
+      <button class="btn grade-good" data-grade="good">فاكرها</button>
+      <button class="btn grade-easy" data-grade="easy">سهلة</button>
+    </div>
+    <div class="study-actions">
+      <button class="btn btn-ghost btn-small" id="btn-undo" hidden>↩ تراجع عن آخر تقييم</button>
+      <button class="btn btn-ghost btn-small" id="btn-known">أنا عارفها أصلًا، عدّيها</button>
+    </div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="view" id="view-library" hidden>
+    <h1 class="view-title">المكتبة</h1>
+    <input type="search" id="lib-search" placeholder="ابحث بالإنجليزي أو بالمعنى العربي…">
+    <div class="row">
+      <select id="lib-level"><option value="">كل المستويات</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select>
+      <select id="lib-kind">
+        <option value="">كل الأنواع</option>
+        <option value="word">كلمات</option><option value="phrase">عبارات</option>
+        <option value="collocation">تراكيب Collocations</option><option value="phrasal">أفعال مركبة</option>
+        <option value="idiom">Idioms</option><option value="family">عائلات كلمات</option>
+        <option value="custom">كلماتي الخاصة</option>
+      </select>
+    </div>
+    <p class="hint" id="lib-count"></p>
+    <div id="lib-list"></div>
+    <button class="btn btn-ghost" id="btn-lib-more">عرض المزيد</button>
+  </section>
+
+  <!-- ADD -->
+  <section class="view" id="view-add" hidden>
+    <h1 class="view-title">ضيف كلمة أو تعبير جديد</h1>
+    <p class="hint">أي حاجة تقابلك ومش موجودة في المكتبة، ضيفها هنا وهتقابلك أول حاجة في جلسة النهاردة.</p>
+    <form id="add-form" class="card">
+      <label>الكلمة أو التعبير بالإنجليزي
+        <input id="add-text" required dir="ltr" placeholder="e.g. follow up">
+      </label>
+      <label>المعنى بالعربي
+        <input id="add-meaning" required placeholder="يتابع">
+      </label>
+      <label>مثال في جملة (اختياري)
+        <input id="add-example" dir="ltr" placeholder="I will follow up tomorrow.">
+      </label>
+      <label>المستوى التقريبي
+        <select id="add-level"><option>A1</option><option>A2</option><option selected>B1</option><option>B2</option><option>C1</option><option>C2</option></select>
+      </label>
+      <button class="btn btn-primary" type="submit">ضيفها لدراستي</button>
+      <p class="hint" id="add-msg"></p>
+    </form>
+    <div class="card">
+      <h2>إضافة جماعية</h2>
+      <p class="hint">الصق قائمة، كل سطر: الكلمة ثم فاصلة أو تاب ثم المعنى. مثال: <span dir="ltr">achieve, يحقق</span></p>
+      <textarea id="bulk-text" rows="5" dir="ltr" placeholder="achieve, يحقق&#10;reluctant, متردد"></textarea>
+      <button class="btn btn-ghost" id="btn-bulk">ضيف القائمة كلها</button>
+      <p class="hint" id="bulk-msg"></p>
+    </div>
+  </section>
+
+  <!-- TRACKER -->
+  <section class="view" id="view-tracker" hidden>
+    <h1 class="view-title">تقدمك</h1>
+    <div class="card">
+      <div class="hero-numbers tracker-numbers">
+        <div><strong id="tr-streak">0</strong><span>يوم متتالي 🔥</span></div>
+        <div><strong id="tr-xp">0</strong><span>نقطة خبرة ⭐</span></div>
+        <div><strong id="tr-accuracy">—</strong><span>دقة الاسترجاع</span></div>
+        <div><strong id="tr-total">0</strong><span>مراجعة كلها</span></div>
+      </div>
+      <h2>نشاط آخر 12 أسبوع</h2>
+      <div class="heatmap" id="heatmap"></div>
+      <p class="hint" id="freeze-hint"></p>
+    </div>
+    <div class="card">
+      <h2>تقدمك حسب المستوى</h2>
+      <div id="level-bars"></div>
+    </div>
+    <div class="card">
+      <h2>إنجازاتك</h2>
+      <div class="ach-grid" id="ach-grid"></div>
+    </div>
+    <div class="card">
+      <h2>أصعب كلمات عليك</h2>
+      <div id="hardest-list"><p class="hint">لسه مفيش كلمات صعبة مسجلة. ابدأ جلسة وهتظهر هنا الكلمات اللي بتنساها كتير.</p></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="view-settings" hidden>
+    <h1 class="view-title">الإعدادات</h1>
+    <div class="card">
+      <label>أقصى مراجعات في الجلسة
+        <select id="set-cap"><option>20</option><option>40</option><option selected>60</option><option>100</option><option>200</option></select>
+      </label>
+      <label>سرعة النطق
+        <select id="set-rate"><option value="0.75">بطيئة</option><option value="0.9" selected>عادية</option><option value="1.05">سريعة</option></select>
+      </label>
+      <label class="check"><input type="checkbox" id="set-autoplay"> تشغيل نطق الكلمة تلقائيًا عند ظهورها</label>
+      <label class="check"><input type="checkbox" id="set-mix" checked> خلط عبارات وتراكيب مع كلمات الجلسة اليومية</label>
+    </div>
+    <div class="card">
+      <h2>بياناتك</h2>
+      <p class="hint">تقدمك وكلماتك الخاصة محفوظة في متصفحك على جهازك فقط، ومش بتترفع لأي مكان. اعمل نسخة احتياطية لو هتغير جهازك.</p>
+      <div class="row">
+        <button class="btn btn-ghost" id="btn-export">تصدير نسخة احتياطية</button>
+        <label class="btn btn-ghost file-btn">استيراد نسخة<input type="file" id="import-file" accept=".json" hidden></label>
+      </div>
+      <p class="hint" id="data-msg"></p>
+    </div>
+    <div class="card">
+      <h2>عن التطبيق</h2>
+      <p class="hint">الكلمات من قوائم Oxford 5000 وOxford Phrase List (A1–C1). قسم C2 إضافة صغيرة بعد Oxford وموسوم بوضوح، لأنه مش جزء من القائمة الرسمية. المعاني العربية والأمثلة مكتوبة بعناية للمعنى الأشهر، وتقدر تعدل أي كلمة خاصة بيك.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Placement modal -->
+<div class="modal" id="placement-modal" hidden>
+  <div class="modal-box card">
+    <h2>اختبار تحديد مستوى سريع</h2>
+    <p class="hint">هنعرض لك 25 كلمة من مستويات مختلفة. قول بصراحة: تعرف معناها ولا لا؟</p>
+    <div id="placement-body"></div>
+  </div>
+</div>
+
+<!-- Card detail modal -->
+<div class="modal" id="detail-modal" hidden>
+  <div class="modal-box card" id="detail-body"></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<nav class="bottomnav">
+  <button data-view="home" class="active"><span>🏠</span>الرئيسية</button>
+  <button data-view="library"><span>📚</span>المكتبة</button>
+  <button data-view="add"><span>➕</span>ضيف كلمة</button>
+  <button data-view="tracker"><span>📈</span>تقدمي</button>
+  <button data-view="settings"><span>⚙️</span>الإعدادات</button>
+</nav>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
