@@ -1,168 +1,218 @@
-# Kalimora 📚
+# Kalimora 📚 — احفظ كلمات الإنجليزي صح
 
-A free vocabulary memorisation app for Arabic speakers, built around the
-**Oxford 5000** word list (A1–C1) and the **Oxford Phrase List**, plus curated
-collocations, phrasal verbs, idioms, and word families.
+بتحفظ كلمات إنجليزي وتنساها بعد أسبوع؟ المشكلة مش فيك… المشكلة في الطريقة.
 
-**Live demo:** https://omargabo83.github.io/Kalimora/
+كل أسبوع مصدر جديد، كلمات مكتوبة في شيت، وبعد أيام كل حاجة بتتبخر — لأن الحفظ من غير استرجاع ومن غير مراجعة في الوقت الصح مش بيبني ذاكرة.
 
-**Repository:** https://github.com/OmarGabo83/Kalimora
+**Kalimora** تطبيق مجاني لحفظ الكلمات معمول عشان يحل المشكلة دي بالظبط: تشوف الكلمة، تحاول تفتكر معناها قبل ما تكشفه، وبعدين الكلمة ترجع لك في مراجعة متباعدة في الوقت المناسب — لحد ما تثبت.
 
-## Features
+### ▶️ جرّبها دلوقتي: [omargabo83.github.io/Kalimora](https://omargabo83.github.io/Kalimora/)
 
-- **Recall before reveal** — see the word, try to remember the meaning, then check.
-- **Spaced repetition** — reviews come back after 1, 3, 7, 14, 30, 60, then 120 days,
-  scheduled from the start of your local day.
-- **Production practice** — type the word from its Arabic meaning, fill the blank in
-  the example, or listen and write (dictation), plus slow repeat-aloud pronunciation.
-- **Pronunciation** — hear the word and the example sentence (browser speech synthesis).
-- **Arabic meaning + example** on every card.
-- **Your own words** — add anything you meet that isn't in the library (single or bulk
-  paste); your words come first in today's session.
-- **Placement test** — a quick 25-word check suggests your starting level and skips
-  words you already know.
-- **Tracker** — daily streak (with one automatic freeze per month), XP, accuracy,
-  activity heatmap, per-level progress, achievements, and your hardest words.
-- **Honest counters** — repeating a forgotten card inside a session never inflates
-  your daily goal, XP, or accuracy.
-- **Dark theme by default** (🌙), with a light-theme toggle in Settings,
-  saved per device.
-- **Guest mode or Google sign-in** — no account needed to start. Signing in
-  with Google (once Firebase is configured, see below) saves your progress to
-  your account so it follows you across devices.
-- Arabic RTL interface, mobile-first.
+من غير تحميل ومن غير حساب. ولو عجبتك، ثبّتها على موبايلك كتطبيق (الخطوات تحت).
 
-## Install it as an app (PWA)
+| جلسة الدراسة | الرئيسية والهدف اليومي |
+|---|---|
+| ![جلسة دراسة Kalimora: استرجاع قبل كشف المعنى](launch/kalimora-2-study.webp) | ![الصفحة الرئيسية في Kalimora: هدف يومي وسلسلة أيام](launch/kalimora-1-home.webp) |
+| **أوضاع الإنتاج والمكتبة** | **المتابعة والإنجازات** |
+| ![أوضاع إنتاج Kalimora وأقسام المكتبة](launch/kalimora-3-modes-library.webp) | ![متابعة التقدم في Kalimora: سلسلة ونشاط وإنجازات](launch/kalimora-4-tracker.webp) |
 
-Kalimora is a Progressive Web App — free to install, works offline after the
-first visit, and your progress stays saved on your own device.
+---
 
-- **Android (Chrome):** open the [live demo](https://omargabo83.github.io/Kalimora/)
-  and tap **تثبيت التطبيق** (Install) in the app, or use the browser menu ⋮ →
-  "Install app" / "Add to Home screen".
-- **iPhone (Safari):** open the live demo, tap the **Share** button ⬆️, then
-  **Add to Home Screen**.
-- **Desktop (Chrome/Edge):** click the install icon in the address bar.
+## إيه هي Kalimora؟
 
-Installed or not, everything works the same. As a guest your data never
-leaves your device; signed in with Google, your progress also syncs to your
-account so the installed app and the browser stay in step.
+تطبيق ويب مجاني بالعربي (واجهة RTL، مصمم للموبايل أولًا) لحفظ كلمات وتعبيرات الإنجليزي بالاسترجاع النشط والمراجعة المتباعدة، مبني على قوائم **Oxford 5000** و**Oxford Phrase List**، ومعاه تراكيب وأفعال مركبة وidioms وعائلات كلمات مختارة بعناية.
 
-## Privacy
+المكتبة فيها **6,377 كارت**، وكل كارت عليه معناه بالعربي ومثال في جملة ونطق:
 
-As a **guest**, everything — progress, streak, settings, and your custom words —
-is saved **only in your own browser's localStorage** on your device. Nothing is
-uploaded anywhere. Use Settings → Export to back up or move your progress.
+| القسم | العدد | المصدر |
+|---|---:|---|
+| كلمات A1–C1 | 4,954 | Oxford 5000 |
+| كلمات C2 | 93 | إضافة صغيرة بعد Oxford (موسومة بوضوح في التطبيق) |
+| عبارات Phrases | 786 | Oxford Phrase List |
+| تراكيب Collocations | 174 | قائمة مختارة من الأشهر |
+| أفعال مركبة Phrasal verbs | 141 | قائمة مختارة من الأشهر |
+| Idioms | 107 | قائمة مختارة من الأشهر |
+| عائلات كلمات Word families | 122 | قائمة مختارة من الأشهر |
+| **الإجمالي** | **6,377** | |
 
-If you **sign in with Google** (available once the owner configures Firebase),
-a copy of your progress, settings, and custom words is stored in Firestore
-under your own user document (`users/{uid}`), locked by security rules so only
-you can read or write it. Signing out keeps the local copy on your device.
+توزيع الكلمات حسب المستوى: A1 ‏898 · A2 ‏792 · B1 ‏690 · B2 ‏1,297 · C1 ‏1,277 · C2 ‏93.
 
-## Google sign-in + counting users (owner setup, free)
+---
 
-Sign-in is powered by **Firebase** (Authentication + Firestore) on the free
-**Spark plan** — no credit card, no server to run. Until the owner pastes a
-real config into `firebase-config.js`, the app runs in guest mode exactly as
-before and the login screen says sign-in is not activated yet.
+## تثبيت التطبيق على موبايلك (PWA — مجاني)
 
-### One-time setup (~10 minutes)
+Kalimora تطبيق ويب قابل للتثبيت: بعد أول زيارة بيشتغل **أوفلاين**، وبيفتح من أيقونة على شاشتك زي أي تطبيق، من غير متجر ومن غير مساحة كبيرة.
 
-1. Go to the [Firebase console](https://console.firebase.google.com), click
-   **Add project**, name it (e.g. `kalimora`), and keep the free
-   **Spark** plan. Google Analytics is optional here (see step 7).
-2. In the project home, click the **Web** icon (`</>`) to register a web app
-   (nickname e.g. `kalimora-web`). Firebase shows a `firebaseConfig`
-   object — keep it open.
-3. Open **`firebase-config.js`** in this repo and paste those values over the
-   `YOUR_...` placeholders (`apiKey`, `authDomain`, `projectId`,
-   `storageBucket`, `messagingSenderId`, `appId`). These values are **not
-   secrets** — a Firebase web config is public by design; the security rules
-   in step 5 are what protect the data.
-4. In the Firebase console: **Build → Authentication → Get started →
-   Sign-in method → Google → Enable** (pick a support email, save). Then
-   **Authentication → Settings → Authorized domains → Add domain** and add
-   exactly: `omargabo83.github.io`
-   (without this, Google sign-in on the live site fails with
-   `auth/unauthorized-domain`; `localhost` is already allowed for testing).
-5. **Build → Firestore Database → Create database** → choose a region →
-   **Start in production mode**. Then open the **Rules** tab, replace
-   everything with the rules below, and **Publish**. This locks every user to
-   their own document — nobody can read or write anyone else's progress:
+- **أندرويد (Chrome):** افتح [التطبيق](https://omargabo83.github.io/Kalimora/) ودوس **«تثبيت التطبيق»** اللي بيظهر جواه، أو من قائمة المتصفح ⋮ اختر **Install app / إضافة إلى الشاشة الرئيسية**.
+- **آيفون (Safari):** افتح التطبيق، دوس زرار **المشاركة** ⬆️، وبعدين **Add to Home Screen / إضافة إلى الشاشة الرئيسية**.
+- **كمبيوتر (Chrome أو Edge):** دوس أيقونة التثبيت اللي في شريط العنوان.
 
-   ```
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       match /users/{userId} {
-         allow read, write: if request.auth != null && request.auth.uid == userId;
-       }
-     }
-   }
-   ```
+مثبّت أو من المتصفح، كل حاجة بتشتغل زي بعضها بالظبط.
 
-6. Commit and push `firebase-config.js`. Sign-in activates on the next visit
-   (the service worker fetches the config network-first). Test it: open the
-   live demo → **تسجيل الدخول** → **تسجيل الدخول باستخدام Google**.
-7. *(Optional, visitor counting)* Create a **Google Analytics 4** property,
-   copy its Measurement ID (`G-XXXXXXXXXX`) into `measurementId` in
-   `firebase-config.js`, and push. Leave it empty to keep analytics off.
+---
 
-### How to see how many users you have
+## طريقة الاستخدام خطوة بخطوة
 
-- **Registered users (signed in with Google):** Firebase console →
-  **Authentication → Users** — the full list with sign-up dates. This is the
-  exact count of accounts.
-- **Active / returning users:** Firebase console → **Firestore Database →
-  `users` collection** — one document per user with `createdAt` (first
-  sign-in), `lastSeenAt` (latest visit while signed in), and their synced
-  progress. The number of documents = number of signed-in users.
-- **All visitors (including guests who never sign in):** only visible if you
-  set the GA4 `measurementId` (step 7) — then Google Analytics → Reports →
-  **Realtime** for who is on the site now, and **Acquisition / Engagement**
-  for daily/weekly active users. Guests who block analytics won't be counted;
-  treat it as a close estimate, not an exact census.
+### 1) ادخل: بحساب Google أو كضيف
 
-### Free-plan limits (Spark) — plenty for this app
+- **تسجيل الدخول باستخدام Google:** تقدمك وكلماتك الخاصة بيتحفظوا على حسابك وبيوصلوا معاك على أي جهاز.
+- **المتابعة كضيف:** من غير أي حساب، وكل حاجة بتشتغل عادي — بس تقدمك بيبقى محفوظ على الجهاز والمتصفح ده بس، ولو مسحت بيانات المتصفح أو غيّرت الجهاز بيضيع (عشان كده فيه نسخة احتياطية تحت).
 
-- Authentication: Google sign-in is free with generous monthly active-user
-  limits (far beyond a hobby app's scale).
-- Firestore free tier: 1 GiB stored, ~50k document reads and ~20k writes per
-  day. This app writes one small document per user, debounced a few seconds
-  after studying — thousands of daily learners fit comfortably.
-- If you ever outgrow it, Firebase asks before charging; nothing breaks
-  silently, and guest mode keeps working regardless.
+> ملحوظة: تسجيل الخروج بيمسح التقدم من الجهاز ده عشان محدش غيرك يرثه، وتقدمك بيفضل محفوظ على حسابك ويرجع أول ما تسجل دخولك تاني.
 
-## Run locally
+### 2) حدّد مستواك وهدفك
 
-No build step and no backend. Just serve the folder with any static server:
+من الصفحة الرئيسية اختر **مستوى التركيز** (A1 لحد C2) وعدد **الكلمات الجديدة في اليوم** (10 / 15 / 20 / 30).
+
+مش عارف مستواك؟ اعمل **اختبار تحديد المستوى السريع**: 25 كلمة موزعة على المستويات، بتقول «عارفها» أو «مش عارفها» وبيظهر لك المعنى للتأكد، وفي الآخر بيقترح عليك مستوى البداية وبيعدّي الكلمات اللي انت عارفها أصلًا.
+
+### 3) جلسة النهاردة: استرجاع قبل كشف المعنى
+
+دوس **«ابدأ جلسة النهاردة»**. الجلسة بتجمع مراجعاتك المستحقة + كلمات جديدة من مستواك + كلماتك الخاصة الأول، وبتتخلط فيها عبارات وتراكيب مع الكلمات (تقدر تقفل الخلط من الإعدادات).
+
+كل كارت بيشتغل كده:
+
+1. تشوف الكلمة وتحاول **تفتكر معناها** قبل ما تكشفه — ده الاسترجاع، وهو اللي بيبني الذاكرة.
+2. اكشف المعنى العربي والمثال، واسمع نطق الكلمة والمثال.
+3. قيّم نفسك بصدق: **نسيتها / صعبة / فاكرها / سهلة**.
+4. الكلمة ترجع لك في مراجعة متباعدة حسب تقييمك، بسلم: **يوم ← 3 أيام ← أسبوع ← أسبوعين ← شهر ← شهرين ← 4 شهور** (1/3/7/14/30/60/120 يوم)، محسوبة من بداية يومك المحلي.
+5. «نسيتها» بترجع الكارت جوّه نفس الجلسة عشان تقابله تاني، من غير ما تتحسب مرتين في عدّاداتك.
+6. عارف كلمة أصلًا؟ دوس **«أنا عارفها أصلًا، عدّيها»** ومش هتظهر في مراجعاتك. غلطت في تقييم؟ فيه **تراجع عن آخر تقييم**.
+
+لو خرجت في نص الجلسة، هتلاقي **«كمّل الجلسة من مكان ما وقفت»** — حتى لو رجعت تاني يوم.
+
+### 4) أوضاع الإنتاج: مش حفظ بس، استخدام كمان
+
+من شريط الأوضاع فوق الجلسة تقدر تبدّل طريقة التمرين:
+
+- **استرجاع:** الوضع الأساسي — افتكر المعنى قبل ما تشوفه.
+- **اكتبها من المعنى:** يظهر المعنى العربي وانت تكتب الكلمة بالإنجليزي.
+- **ملء فراغ:** المثال ناقص الكلمة وانت تكمّلها (بيتعرف على تصريفات الكلمة في الجملة).
+- **سماع وكتابة:** تسمع الكلمة وتكتبها (إملاء صوتي)، مع إعادة بطيئة للنطق.
+
+### 5) ضيف كلماتك الخاصة
+
+قابلت كلمة جديدة في شغل أو فيلم أو قراءة؟ من **«ضيف كلمة»** اكتبها بالإنجليزي ومعناها بالعربي ومثال اختياري ومستوى تقريبي، وهي **تدخل جلستك اليومية الأول** قبل أي كلمة تانية. وفيه **إضافة جماعية**: الصق قائمة كاملة (سطر لكل كلمة، زي `achieve, يحقق`) وضيفها مرة واحدة. كلماتك الخاصة تقدر تعدّلها أو تحذفها في أي وقت، والتكرار بيتم اكتشافه تلقائيًا.
+
+### 6) المكتبة والبحث
+
+من **المكتبة** تقدر تتصفح وتبحث بالعربي أو الإنجليزي في الـ 6,377 كارت كلهم، وتفلتر حسب **المستوى** وحسب **النوع** (كلمات / عبارات / تراكيب / أفعال مركبة / idioms / عائلات كلمات / كلماتي الخاصة). دوس على أي كارت عشان تشوف تفاصيله، وتقدر تدرسه فورًا من غير ما جلستك اليومية تتأثر.
+
+### 7) تابع تقدمك وحافظ على السلسلة
+
+من **«تقدمي»** هتلاقي:
+
+- **سلسلة الأيام المتتالية 🔥** (وفيه تجميد تلقائي مرة في الشهر لو فاتك يوم).
+- **نقط خبرة ⭐** ودقة الاسترجاع وإجمالي المراجعات.
+- **خريطة نشاط آخر 12 أسبوع**.
+- **تقدمك حسب المستوى** وإنجازاتك.
+- **أصعب كلمات عليك** عشان تركز عليها.
+
+والعدّادات صادقة: تكرار كارت نسيته جوّه الجلسة أو التراجع عن تقييم مش بينفخ هدفك اليومي ولا نقطك ولا دقتك.
+
+### 8) الإعدادات
+
+من **الإعدادات** تقدر تتحكم في:
+
+- **المظهر:** داكن 🌙 (الافتراضي) أو فاتح ☀️، وبيتحفظ على جهازك.
+- **أقصى عدد كروت في الجلسة كلها** (مراجعات + جديد): 20 / 40 / 60 / 100 / 200.
+- **سرعة النطق:** بطيئة / عادية / سريعة.
+- **تشغيل نطق الكلمة تلقائيًا** عند ظهورها.
+- **خلط عبارات وتراكيب** مع كلمات الجلسة اليومية.
+
+### 9) النسخة الاحتياطية
+
+من الإعدادات ← **بياناتك**: **تصدير نسخة احتياطية** بينزّل ملف JSON فيه تقدمك وكلماتك الخاصة وإعداداتك، و**استيراد نسخة** بيرجّعه على أي جهاز. الاستيراد بيتحقق من سلامة الملف وبيطلب تأكيدك وبيعمل نسخة تلقائية من حالتك الحالية قبل ما يستبدلها. مفيدة خصوصًا لو بتستخدم التطبيق كضيف.
+
+---
+
+## المميزات في سطور
+
+- 📚 **6,377 كارت**: Oxford A1–C1 + عبارات وتراكيب وأفعال مركبة وidioms وعائلات كلمات، كل كارت بمعنى عربي ومثال.
+- 🧠 **استرجاع قبل كشف المعنى** — مش تعرّف وخلاص.
+- ⏰ **مراجعة متباعدة** بسلم 1/3/7/14/30/60/120 يوم.
+- ✍️ **4 أوضاع تمرين**: استرجاع، اكتبها من المعنى، ملء فراغ، سماع وكتابة.
+- 🔊 **نطق** للكلمة والمثال، مع إعادة بطيئة وسرعة قابلة للضبط.
+- ➕ **كلماتك الخاصة** (فردي وجماعي) وتدخل جلستك الأول.
+- 🎯 **اختبار تحديد مستوى** سريع من 25 كلمة.
+- 🔥 **سلسلة أيام + تجميد شهري + هدف يومي + XP + إنجازات + خريطة نشاط + أصعب كلمات**.
+- 🔍 **بحث عربي وإنجليزي** وفلاتر مستوى ونوع في المكتبة كلها.
+- 🌙 **ثيم داكن وفاتح**، واجهة عربية RTL مصممة للموبايل.
+- 📱 **بيتثبت كتطبيق (PWA)** وبيشتغل أوفلاين بعد أول زيارة.
+- 🔐 **دخول بـ Google** ومزامنة تقدمك بين أجهزتك، أو **ضيف** من غير حساب.
+- 💾 **تصدير واستيراد نسخة احتياطية** JSON.
+- 🆓 **مجاني بالكامل**، والكود مفتوح على GitHub.
+
+---
+
+## الخصوصية
+
+- **كضيف:** تقدمك وإعداداتك وكلماتك الخاصة محفوظة في متصفحك على جهازك بس (localStorage)، ومفيش حاجة بتترفع لأي مكان.
+- **مسجّل بـ Google:** نسخة من تقدمك وكلماتك الخاصة بتتحفظ على حسابك في Firebase (Firestore) في مستند خاص بيك مقفول بقواعد أمان — انت بس اللي تقدر تقراه أو تعدّله — عشان توصلك على أي جهاز. تسجيل الخروج بيمسح النسخة المحلية من الجهاز.
+- بنستخدم **Google Analytics** لعدّ الزيارات وإحصائيات استخدام عامة تساعد في تحسين التطبيق، من غير بيع بياناتك أو مشاركة تقدمك مع حد.
+
+---
+
+## حدود صريحة (عشان تبقى عارف)
+
+- المعاني العربية مكتوبة لأشهر معنى يومي لكل كلمة أو تعبير، ومش مراجعة قاموسيًا كلمة كلمة — لو لقيت معنى محتاج يتحسن، بلّغنا ونصلحه.
+- النطق بيستخدم أصوات المتصفح نفسه (speech synthesis)، فجودته وتوفره بيختلفوا من جهاز لجهاز، ومش تسجيلات صوتية احترافية.
+- قسم **C2** صغير (93 كلمة) وهو إضافة بعد Oxford وموسوم كده في التطبيق، لأنه مش جزء من قائمة Oxford 5000 الرسمية اللي بتقف عند C1.
+- مستويات التراكيب والأفعال المركبة والـ idioms وعائلات الكلمات تقديرية.
+- كضيف، مسح بيانات المتصفح بيضيّع تقدمك — سجّل بـ Google أو صدّر نسخة احتياطية.
+
+---
+
+## التقنية
+
+- **HTML وCSS وJavaScript** خام — من غير frameworks ومن غير خطوة build.
+- **PWA**: ‏`manifest.webmanifest` + service worker للكاش والأوفلاين.
+- **Firebase** (Authentication + Firestore) على الخطة المجانية Spark لتسجيل دخول Google ومزامنة التقدم، و**Google Analytics 4** لعدّ الزيارات. وضع الضيف مش محتاج أي backend.
+- النطق بـ Web Speech API (`speechSynthesis`) من المتصفح.
+- الاستضافة على **GitHub Pages**.
+
+## تشغيله محليًا
+
+مفيش build ومفيش backend. شغّل أي سيرفر ثابت في فولدر المشروع:
 
 ```bash
+git clone https://github.com/OmarGabo83/Kalimora.git
+cd Kalimora
 python3 -m http.server 8000
-# then open http://localhost:8000
+# افتح http://localhost:8000
 ```
 
-(Opening `index.html` directly from disk also works in most browsers.)
+(فتح `index.html` مباشرة من القرص بيشتغل في أغلب المتصفحات، بس السيرفر المحلي أضمن للـ PWA وتسجيل الدخول.)
 
-## Data & honesty notes
+لو عملت fork وعايز تسجيل دخول Google يشتغل عندك: اعمل مشروع Firebase خاص بيك على الخطة المجانية، فعّل Authentication ← Google، واعمل Firestore في وضع الإنتاج بقواعد تقفل كل مستخدم على مستنده (`users/{uid}`)، وضيف دومين موقعك في Authorized domains، وحط قيم مشروعك في `firebase-config.js` (دي قيم عامة بطبيعتها، الحماية في قواعد الأمان). من غير الخطوة دي التطبيق بيشتغل كضيف عادي.
 
-- Words: Oxford 5000 list, A1–C1. Phrases: Oxford Phrase List.
-- The small **C2** section is a supplement *beyond* Oxford and is labelled as such
-  in the app — it is not part of the official Oxford 5000.
-- Collocations, phrasal verbs, idioms, and word families are curated lists of the
-  most common items; their CEFR levels are estimates.
-- Arabic meanings give the most common everyday sense of each item.
+## بنية المشروع
 
-## Tech
+```
+Kalimora/
+├── index.html            # واجهة التطبيق كلها (RTL، موبايل أولًا)
+├── styles.css            # الثيم الداكن/الفاتح والتنسيق
+├── app.js                # منطق الدراسة والمراجعة المتباعدة والتتبع
+├── auth.js               # تسجيل دخول Google ومزامنة Firebase
+├── firebase-config.js    # إعدادات مشروع Firebase (قيم عامة)
+├── data.js               # مكتبة الـ 6,377 كارت
+├── pwa.js                # منطق تثبيت التطبيق
+├── sw.js                 # service worker (كاش + أوفلاين)
+├── manifest.webmanifest  # بيانات التثبيت كتطبيق
+├── icons/                # أيقونات التطبيق
+└── launch/               # صور الإطلاق المستخدمة في الـ README
+```
 
-Plain HTML, CSS, and JavaScript. No frameworks. Optional Firebase
-(Auth + Firestore, loaded from Google's CDN only when configured) for Google
-sign-in and cross-device sync, and optional GA4 if the owner sets a
-measurement ID. Guest mode uses no backend and no tracking.
+---
 
-## Disclaimer
+## ملاحظات عن مصدر الكلمات وإخلاء المسؤولية
 
-This is an independent learning project. It is not affiliated with or endorsed
-by Oxford University Press or Oxford Learner's Dictionaries. "Oxford 5000" and
-"Oxford Phrase List" refer to the publicly published word lists used as the
-vocabulary source.
+الكلمات من قوائم **Oxford 5000** و**Oxford Phrase List** المنشورة علنًا (A1–C1)، ودي مذكورة كمصدر لقوائم الكلمات بس. Kalimora مشروع تعليمي مستقل، ومش تابع لـ Oxford University Press ولا Oxford Learner's Dictionaries ومش معتمد منهم، واسم التطبيق نفسه مش اسم Oxford.
+
+## مساهمة وملاحظات
+
+لقيت معنى غلط، أو مثال محتاج يتحسن، أو bug، أو عندك فكرة ميزة؟ افتح [Issue](https://github.com/OmarGabo83/Kalimora/issues) أو ابعت Pull Request — خصوصًا تصحيحات المعاني والأمثلة مرحب بيها جدًا.
+
+لو Kalimora ساعدتك تحفظ بجد، ادي الريبو ⭐ وشارك اللينك مع حد تايه في حفظ الكلمات زي ما كنا.
+
+**[▶️ ابدأ جلستك الأولى دلوقتي](https://omargabo83.github.io/Kalimora/)**
