@@ -1,10 +1,12 @@
-# Oxford Words 📚
+# Kalimora 📚
 
 A free vocabulary memorisation app for Arabic speakers, built around the
 **Oxford 5000** word list (A1–C1) and the **Oxford Phrase List**, plus curated
 collocations, phrasal verbs, idioms, and word families.
 
-**Live demo:** https://omargabo83.github.io/Oxford-Words/
+**Live demo:** https://omargabo83.github.io/Kalimora/
+
+**Repository:** https://github.com/OmarGabo83/Kalimora
 
 ## Features
 
@@ -32,10 +34,10 @@ collocations, phrasal verbs, idioms, and word families.
 
 ## Install it as an app (PWA)
 
-Oxford Words is a Progressive Web App — free to install, works offline after the
+Kalimora is a Progressive Web App — free to install, works offline after the
 first visit, and your progress stays saved on your own device.
 
-- **Android (Chrome):** open the [live demo](https://omargabo83.github.io/Oxford-Words/)
+- **Android (Chrome):** open the [live demo](https://omargabo83.github.io/Kalimora/)
   and tap **تثبيت التطبيق** (Install) in the app, or use the browser menu ⋮ →
   "Install app" / "Add to Home screen".
 - **iPhone (Safari):** open the live demo, tap the **Share** button ⬆️, then
@@ -67,10 +69,10 @@ before and the login screen says sign-in is not activated yet.
 ### One-time setup (~10 minutes)
 
 1. Go to the [Firebase console](https://console.firebase.google.com), click
-   **Add project**, name it (e.g. `oxford-words`), and keep the free
+   **Add project**, name it (e.g. `kalimora`), and keep the free
    **Spark** plan. Google Analytics is optional here (see step 7).
 2. In the project home, click the **Web** icon (`</>`) to register a web app
-   (nickname e.g. `oxford-words-web`). Firebase shows a `firebaseConfig`
+   (nickname e.g. `kalimora-web`). Firebase shows a `firebaseConfig`
    object — keep it open.
 3. Open **`firebase-config.js`** in this repo and paste those values over the
    `YOUR_...` placeholders (`apiKey`, `authDomain`, `projectId`,

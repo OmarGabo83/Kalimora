@@ -1,5 +1,5 @@
 /* ============================================================
-   Oxford Words — Firebase configuration (Google sign-in + sync)
+   Kalimora — Firebase configuration (Google sign-in + sync)
    ============================================================
 
    HOW TO ACTIVATE (free, ~10 minutes — full steps in README.md):

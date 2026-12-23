@@ -1,4 +1,4 @@
-/* Oxford Words PWA: service worker registration + install prompt.
+/* Kalimora PWA: service worker registration + install prompt.
    Progress stays in localStorage on each visitor's device, installed or not. */
 (function () {
   "use strict";
@@ -14,7 +14,7 @@
         reloading = true;
         window.location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261223-3")
+      navigator.serviceWorker.register("sw.js?v=20261223-4")
         .then(function (reg) { return reg.update(); })
         .catch(function () {
           /* Offline support is a bonus; the app works without it. */

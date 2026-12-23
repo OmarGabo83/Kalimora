@@ -1,7 +1,7 @@
-/* Oxford Words service worker — offline app shell, safe updates.
+/* Kalimora service worker — offline app shell, safe updates.
    Bump CACHE_VERSION whenever shell files change. */
-const CACHE_VERSION = "oxford-words-v3";
-const ASSET_VERSION = "20261223-3";
+const CACHE_VERSION = "kalimora-v4";
+const ASSET_VERSION = "20261223-4";
 const APP_SHELL = [
   "./",
   "./index.html",

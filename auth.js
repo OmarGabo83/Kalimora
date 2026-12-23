@@ -1,5 +1,5 @@
 "use strict";
-/* Oxford Words — Google sign-in + cloud sync (optional layer).
+/* Kalimora — Google sign-in + cloud sync (optional layer).
  *
  * Guest mode is the default and always works: progress in localStorage.
  * If firebase-config.js still has placeholder values, NO Firebase code is
@@ -62,7 +62,7 @@
   /* ---------- account UI (topbar, home card, settings card, login) ---------- */
   function accountHTML() {
     if (user) {
-      const name = user.displayName || "متعلم Oxford Words";
+      const name = user.displayName || "متعلم Kalimora";
       const photo = user.photoURL
         ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">`
         : `<div class="login-logo" style="width:48px;height:48px;font-size:1.4rem;margin:0;border-radius:50%">${esc(name.charAt(0))}</div>`;
@@ -145,7 +145,7 @@
       }, { merge: true });
       syncNote = "✓ تقدمك محفوظ على حسابك";
     } catch (err) {
-      console.warn("Oxford Words sync failed:", err);
+      console.warn("Kalimora sync failed:", err);
       syncNote = "المزامنة مش شغالة دلوقتي — تقدمك محفوظ على جهازك وهنحاول تاني.";
     }
     renderAccount();
@@ -208,7 +208,7 @@
         }
       }
     } catch (err) {
-      console.warn("Oxford Words sync failed:", err);
+      console.warn("Kalimora sync failed:", err);
       syncNote = "المزامنة مش شغالة دلوقتي — تقدمك محفوظ على جهازك وهنحاول تاني.";
     }
     renderAccount();
@@ -249,7 +249,7 @@
     } else if (code === "auth/unauthorized-domain") {
       msg.textContent = "الدومين ده لسه مش مضاف في إعدادات Firebase (Authorized domains). كمّل كضيف دلوقتي.";
     } else {
-      console.warn("Oxford Words sign-in failed:", err);
+      console.warn("Kalimora sign-in failed:", err);
       msg.textContent = "حصلت مشكلة في تسجيل الدخول. جرب تاني، أو كمّل كضيف وتقدمك محفوظ على جهازك.";
     }
     renderAccount();
@@ -315,7 +315,7 @@
         });
       })
       .catch((err) => {
-        console.warn("Oxford Words: Firebase failed to load, guest mode continues.", err);
+        console.warn("Kalimora: Firebase failed to load, guest mode continues.", err);
         const msg = $("#login-msg");
         msg.dataset.keep = "1";
         msg.textContent = "مش قادرين نوصل لخدمة تسجيل الدخول دلوقتي. كمّل كضيف وتقدمك محفوظ على جهازك.";

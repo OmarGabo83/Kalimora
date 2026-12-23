@@ -1,5 +1,5 @@
 "use strict";
-/* Oxford Words — public static version.
+/* Kalimora — public static version.
    Guest mode: all progress lives in this browser's localStorage.
    Signed in with Google (auth.js, only when Firebase is configured):
    a copy of the progress also syncs to the learner's own account. */
@@ -636,7 +636,7 @@ $("#btn-export").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "oxford-words-backup.json";
+  a.download = "kalimora-backup.json";
   a.click();
   URL.revokeObjectURL(a.href);
 });
@@ -651,7 +651,7 @@ $("#import-file").addEventListener("change", async (e) => {
     $("#data-msg").textContent = "تم الاستيراد ✅ تقدمك رجع زي ما كان.";
     renderHome();
   } catch (err) {
-    $("#data-msg").textContent = "الملف ده مش نسخة احتياطية صالحة من Oxford Words.";
+    $("#data-msg").textContent = "الملف ده مش نسخة احتياطية صالحة من Kalimora.";
   }
 });
 
