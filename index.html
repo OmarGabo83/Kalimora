@@ -14,13 +14,13 @@ try {
   if (owTheme === "light" || owTheme === "dark") document.documentElement.dataset.theme = owTheme;
 } catch (e) { /* private mode: stay dark */ }
 </script>
-<link rel="manifest" href="manifest.webmanifest?v=20261223-7">
+<link rel="manifest" href="manifest.webmanifest?v=20261223-8">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kalimora">
-<link rel="stylesheet" href="styles.css?v=20261223-7">
+<link rel="stylesheet" href="styles.css?v=20261223-8">
 <style>
 /* Critical theme guard: applied before first paint and wins over any stale
    cached stylesheet, so dark can never render with the old light palette. */
@@ -39,6 +39,17 @@ html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
     <button class="account-btn" id="btn-account" title="حسابك">تسجيل الدخول</button>
   </div>
 </header>
+
+<div class="inapp-banner" id="inapp-banner" hidden role="alert">
+  <button class="inapp-close" id="inapp-close" aria-label="إغلاق التنبيه">✕</button>
+  <p class="inapp-text">⚠️ أنت فاتح التطبيق من داخل فيسبوك/إنستجرام، والتثبيت وتسجيل الدخول بـ Google مش بيشتغلوا هنا. افتح اللينك في Chrome أو Safari.</p>
+  <p class="inapp-steps" id="inapp-steps"></p>
+  <div class="inapp-actions">
+    <a class="btn btn-primary" id="inapp-open-chrome" hidden>افتح في Chrome</a>
+    <button class="btn" id="inapp-copy">انسخ اللينك</button>
+  </div>
+  <p class="inapp-status" id="inapp-status" aria-live="polite"></p>
+</div>
 
 <main id="app">
   <!-- HOME -->
@@ -288,10 +299,10 @@ html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
   <button data-view="settings"><span>⚙️</span>الإعدادات</button>
 </nav>
 
-<script src="data.js?v=20261223-7"></script>
-<script src="app.js?v=20261223-7"></script>
-<script src="firebase-config.js?v=20261223-7"></script>
-<script src="auth.js?v=20261223-7"></script>
-<script src="pwa.js?v=20261223-7"></script>
+<script src="data.js?v=20261223-8"></script>
+<script src="app.js?v=20261223-8"></script>
+<script src="firebase-config.js?v=20261223-8"></script>
+<script src="auth.js?v=20261223-8"></script>
+<script src="pwa.js?v=20261223-8"></script>
 </body>
 </html>

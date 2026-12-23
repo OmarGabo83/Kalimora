@@ -24,6 +24,25 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // Google blocks OAuth in in-app WebViews (Facebook/Instagram...):
+  // auth/disallowed-useragent. Detect and guide instead of failing.
+  function isInAppBrowser() {
+    if (window.KALIMORA_INAPP) return window.KALIMORA_INAPP.isInAppBrowser();
+    const ua = navigator.userAgent || "";
+    return /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|Twitter|TikTok|musical_ly|Snapchat|WhatsApp|Messenger/i.test(ua) ||
+      /;\s*wv\)/i.test(ua) ||
+      (/iphone|ipad|ipod/i.test(ua) && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua));
+  }
+  const INAPP_MSG = "تسجيل الدخول بـ Google مش بيشتغل من داخل فيسبوك/إنستجرام. افتح اللينك في Chrome أو Safari الأول (دوس ⋮ أو ⋯ واختار «فتح في المتصفح»)، أو كمّل كضيف دلوقتي وتقدمك محفوظ على جهازك.";
+  function showInAppGuidance() {
+    const msg = $("#login-msg");
+    msg.dataset.keep = "1";
+    msg.textContent = INAPP_MSG;
+    const banner = document.getElementById("inapp-banner");
+    if (banner) { banner.hidden = false; banner.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    renderAccount();
+  }
+
   let user = null;          // Firebase user when signed in
   let fb = null;            // loaded Firebase modules + instances
   let applyingCloud = false;
@@ -266,6 +285,10 @@
     const code = (err && err.code) || "";
     if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
       msg.textContent = "قفلت نافذة تسجيل الدخول قبل ما تكمل. جرب تاني أو كمّل كضيف.";
+    } else if (code === "auth/disallowed-useragent") {
+      msg.textContent = INAPP_MSG;
+      const banner = document.getElementById("inapp-banner");
+      if (banner) banner.hidden = false;
     } else if (code === "auth/unauthorized-domain") {
       msg.textContent = "الدومين ده لسه مش مضاف في إعدادات Firebase (Authorized domains). كمّل كضيف دلوقتي.";
     } else if (code === "auth/network-request-failed") {
@@ -300,6 +323,7 @@
 
   async function signIn() {
     if (!configured || user) return;
+    if (isInAppBrowser()) { showInAppGuidance(); return; }
     const btn = $("#btn-google-login");
     btn.disabled = true;
     try {
