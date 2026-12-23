@@ -14,13 +14,13 @@ try {
   if (owTheme === "light" || owTheme === "dark") document.documentElement.dataset.theme = owTheme;
 } catch (e) { /* private mode: stay dark */ }
 </script>
-<link rel="manifest" href="manifest.webmanifest?v=20261223-6">
+<link rel="manifest" href="manifest.webmanifest?v=20261223-7">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kalimora">
-<link rel="stylesheet" href="styles.css?v=20261223-6">
+<link rel="stylesheet" href="styles.css?v=20261223-7">
 <style>
 /* Critical theme guard: applied before first paint and wins over any stale
    cached stylesheet, so dark can never render with the old light palette. */
@@ -62,9 +62,9 @@ html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
       <p class="hint" id="home-hint"></p>
     </div>
 
-    <div class="card install-card" hidden>
+    <div class="card install-card">
       <h2>📱 ثبّت التطبيق على موبايلك</h2>
-      <p class="hint install-hint"></p>
+      <p class="hint install-hint">ثبّت التطبيق على موبايلك عشان توصله بضغطة واحدة، ويشتغل حتى من غير نت.</p>
       <button class="btn btn-primary btn-install">تثبيت التطبيق</button>
     </div>
 
@@ -234,9 +234,9 @@ html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
       <h2>الخصوصية</h2>
       <p class="hint">كضيف، تقدمك على جهازك بس. لو سجلت دخولك بجوجل، بنحفظ نسخة من تقدمك وكلماتك الخاصة على حسابك (Firebase) عشان توصلك على أي جهاز، وتسجيل الخروج بيمسح التقدم من الجهاز ده. بنستخدم Google Analytics لعدّ الزيارات وإحصائيات استخدام عامة تساعدنا نحسّن التطبيق، من غير ما نبيع بياناتك أو نشارك تقدمك مع حد.</p>
     </div>
-    <div class="card install-card" hidden>
+    <div class="card install-card">
       <h2>📱 تثبيت التطبيق</h2>
-      <p class="hint install-hint"></p>
+      <p class="hint install-hint">ثبّت التطبيق على موبايلك عشان توصله بضغطة واحدة، ويشتغل حتى من غير نت.</p>
       <button class="btn btn-primary btn-install">تثبيت التطبيق</button>
     </div>
     <div class="card">
@@ -288,10 +288,10 @@ html[data-theme="light"]{background:#f4f6fa;color-scheme:light}
   <button data-view="settings"><span>⚙️</span>الإعدادات</button>
 </nav>
 
-<script src="data.js?v=20261223-6"></script>
-<script src="app.js?v=20261223-6"></script>
-<script src="firebase-config.js?v=20261223-6"></script>
-<script src="auth.js?v=20261223-6"></script>
-<script src="pwa.js?v=20261223-6"></script>
+<script src="data.js?v=20261223-7"></script>
+<script src="app.js?v=20261223-7"></script>
+<script src="firebase-config.js?v=20261223-7"></script>
+<script src="auth.js?v=20261223-7"></script>
+<script src="pwa.js?v=20261223-7"></script>
 </body>
 </html>

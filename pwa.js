@@ -14,7 +14,7 @@
         reloading = true;
         window.location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261223-6")
+      navigator.serviceWorker.register("sw.js?v=20261223-7")
         .then(function (reg) { return reg.update(); })
         .catch(function () {
           /* Offline support is a bonus; the app works without it. */
@@ -26,14 +26,19 @@
   var cards = document.querySelectorAll(".install-card");
   var buttons = document.querySelectorAll(".btn-install");
   var hints = document.querySelectorAll(".install-hint");
+  var ua = navigator.userAgent || "";
 
   function isStandalone() {
     return window.matchMedia("(display-mode: standalone)").matches ||
       window.navigator.standalone === true;
   }
   function isIOS() {
-    return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    return /iphone|ipad|ipod/i.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+  function isAndroid() { return /android/i.test(ua); }
+  function isInAppBrowser() {
+    return /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|TikTok|Snapchat|WhatsApp/i.test(ua);
   }
   function showCards(show) {
     cards.forEach(function (card) { card.hidden = !show; });
@@ -41,13 +46,32 @@
   function setHint(text) {
     hints.forEach(function (hint) { hint.textContent = text; });
   }
+  function manualHint() {
+    if (isInAppBrowser()) {
+      return "إنت فاتح التطبيق من جوّه تطبيق تاني (زي فيسبوك أو إنستجرام)، والتثبيت مش بيشتغل من هنا. دوس ⋮ أو زر المشاركة واختار «فتح في المتصفح» (Chrome على أندرويد أو Safari على آيفون)، وبعدين ثبّته من هناك.";
+    }
+    if (isIOS()) {
+      return "على iPhone: دوس زر المشاركة ⬆️ في Safari، وبعدين اختار «إضافة إلى الشاشة الرئيسية» (Add to Home Screen). تقدمك يفضل محفوظ على جهازك.";
+    }
+    if (isAndroid()) {
+      return "على أندرويد: دوس قائمة Chrome (⋮) فوق، واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». هيشتغل بعدها حتى من غير نت، وتقدمك يفضل محفوظ.";
+    }
+    return "على الكمبيوتر: دوس أيقونة التثبيت في شريط العنوان في Chrome، أو افتح قائمة المتصفح (⋮) واختار «تثبيت Kalimora». هيشتغل بعدها حتى من غير نت.";
+  }
 
   if (isStandalone()) {
     showCards(false);
     return;
   }
 
-  // Android / desktop Chrome & Edge: native install prompt.
+  // Always show the install card (home + settings) unless already
+  // installed/standalone. beforeinstallprompt may never fire (in-app
+  // browsers, dismissed prompt, criteria pending), so visibility must
+  // not depend on it — the hint explains the manual route instead.
+  setHint("ثبّت التطبيق على موبايلك عشان توصله بضغطة واحدة، ويشتغل حتى من غير نت. " + manualHint());
+  showCards(true);
+
+  // Android / desktop Chrome & Edge: native install prompt when available.
   window.addEventListener("beforeinstallprompt", function (event) {
     event.preventDefault();
     deferredPrompt = event;
@@ -68,17 +92,9 @@
           if (choice.outcome === "accepted") showCards(false);
           deferredPrompt = null;
         });
-      } else if (isIOS()) {
-        setHint("على iPhone: دوس زر المشاركة ⬆️ في Safari، وبعدين اختار «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).");
       } else {
-        setHint("افتح قائمة المتصفح (⋮) واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+        setHint(manualHint());
       }
     });
   });
-
-  // iOS Safari has no install prompt — show the card with manual steps.
-  if (isIOS()) {
-    setHint("ثبّت التطبيق على موبايلك: دوس زر المشاركة ⬆️ في Safari، وبعدين «إضافة إلى الشاشة الرئيسية». تقدمك يفضل محفوظ على جهازك.");
-    showCards(true);
-  }
 })();
