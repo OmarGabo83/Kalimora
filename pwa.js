@@ -14,7 +14,7 @@
         reloading = true;
         window.location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261223-9")
+      navigator.serviceWorker.register("sw.js?v=20261223-10")
         .then(function (reg) { return reg.update(); })
         .catch(function () {
           /* Offline support is a bonus; the app works without it. */
@@ -26,6 +26,7 @@
   var cards = document.querySelectorAll(".install-card");
   var buttons = document.querySelectorAll(".btn-install");
   var hints = document.querySelectorAll(".install-hint");
+  var apkLinks = document.querySelectorAll(".btn-apk");
   var ua = navigator.userAgent || "";
 
   function isStandalone() {
@@ -68,6 +69,9 @@
     hints.forEach(function (hint) { hint.textContent = text; });
   }
   function manualHint() {
+    if (isInAppBrowser() && isAndroid()) {
+      return "إنت فاتح التطبيق من جوّه تطبيق تاني (زي فيسبوك أو إنستجرام)، فالتثبيت المباشر مش بيشتغل من هنا. حمّل نسخة الأندرويد من زرار «تحميل نسخة أندرويد APK» اللي تحت وثبّتها على موبايلك، أو افتح اللينك في Chrome وثبّته من هناك.";
+    }
     if (isInAppBrowser()) {
       return "إنت فاتح التطبيق من جوّه تطبيق تاني (زي فيسبوك أو إنستجرام)، والتثبيت مش بيشتغل من هنا. دوس ⋮ أو زر المشاركة واختار «فتح في المتصفح» (Chrome على أندرويد أو Safari على آيفون)، وبعدين ثبّته من هناك.";
     }
@@ -79,6 +83,8 @@
     }
     return "على الكمبيوتر: دوس أيقونة التثبيت في شريط العنوان في Chrome، أو افتح قائمة المتصفح (⋮) واختار «تثبيت Kalimora». هيشتغل بعدها حتى من غير نت.";
   }
+
+  if (isIOS()) apkLinks.forEach(function (link) { link.hidden = true; });
 
   if (isStandalone()) {
     showCards(false);

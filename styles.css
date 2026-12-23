@@ -62,6 +62,8 @@ main{max-width:760px;margin:0 auto;padding:0 .8rem}
 .btn-big{width:100%;padding:.9rem;font-size:1.08rem}
 .hero .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4);width:100%;margin-top:.55rem}
 .btn-ghost:hover{border-color:var(--gold)}
+.install-card .btn-apk{display:inline-block;margin-inline-start:.5rem;text-decoration:none;text-align:center}
+.install-card .btn-apk[hidden]{display:none}
 .btn-small{padding:.4rem .7rem;font-size:.85rem}
 .hint{color:var(--muted);font-size:.86rem;line-height:1.8}
 .hero .hint{color:#c8d5ea}

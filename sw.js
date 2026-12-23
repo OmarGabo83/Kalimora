@@ -1,7 +1,7 @@
 /* Kalimora service worker — offline app shell, safe updates.
    Bump CACHE_VERSION whenever shell files change. */
-const CACHE_VERSION = "kalimora-v9";
-const ASSET_VERSION = "20261223-9";
+const CACHE_VERSION = "kalimora-v10";
+const ASSET_VERSION = "20261223-10";
 const APP_SHELL = [
   "./",
   "./index.html",
