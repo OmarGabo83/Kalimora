@@ -219,11 +219,11 @@ bdi{unicode-bidi:isolate}
 }
 
 /* In-app browser (Facebook/Instagram WebView) warning banner */
-.inapp-banner{position:relative;margin:.9rem auto 0;max-width:760px;background:#3a2a05;border:2px solid var(--gold);border-radius:var(--radius);padding:1rem 1.1rem;color:#ffe9a8}
-html[data-theme="light"] .inapp-banner{background:#fff7dd;color:#5c4300}
-.inapp-text{margin:0 0 .4rem;font-weight:700;line-height:1.7}
-.inapp-steps{margin:0 0 .7rem;line-height:1.7;font-size:.92rem}
-.inapp-actions{display:flex;gap:.6rem;flex-wrap:wrap}
-.inapp-actions .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
-.inapp-status{margin:.5rem 0 0;font-size:.9rem;font-weight:600}
-.inapp-close{position:absolute;top:.35rem;inset-inline-end:.5rem;background:transparent;border:none;color:inherit;font-size:1.05rem;cursor:pointer;min-width:44px;min-height:44px}
+
+/* email/password auth */
+.email-auth{display:grid;gap:.8rem;text-align:start;margin:1rem 0}
+.email-auth label{display:grid;gap:.35rem;font-weight:600}
+.email-auth input{width:100%;box-sizing:border-box;padding:.75rem;border:1px solid var(--border);border-radius:12px;font-size:1rem;font-family:inherit;background:var(--input-bg);color:var(--text);min-height:48px}
+.email-auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.email-auth .btn{min-height:48px}
+#btn-password-reset{justify-self:center}

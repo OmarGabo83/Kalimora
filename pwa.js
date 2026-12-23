@@ -14,7 +14,7 @@
         reloading = true;
         window.location.reload();
       });
-      navigator.serviceWorker.register("sw.js?v=20261223-8")
+      navigator.serviceWorker.register("sw.js?v=20261223-9")
         .then(function (reg) { return reg.update(); })
         .catch(function () {
           /* Offline support is a bonus; the app works without it. */
@@ -61,29 +61,6 @@
   }
   // Shared with auth.js: Google blocks OAuth inside in-app WebViews.
   window.KALIMORA_INAPP = { isInAppBrowser: isInAppBrowser, copyAppLink: copyAppLink, appUrl: APP_URL };
-  function setupInAppBanner() {
-    var banner = document.getElementById("inapp-banner");
-    if (!banner || !isInAppBrowser() || isStandalone()) return;
-    var steps = document.getElementById("inapp-steps");
-    var chromeBtn = document.getElementById("inapp-open-chrome");
-    var status = document.getElementById("inapp-status");
-    if (isAndroid()) {
-      steps.textContent = "دوس «افتح في Chrome» تحت، أو دوس ⋮ فوق واختار «فتح في المتصفح».";
-      chromeBtn.href = "intent://omargabo83.github.io/Kalimora/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
-        encodeURIComponent(APP_URL) + ";end";
-      chromeBtn.hidden = false;
-    } else if (isIOS()) {
-      steps.textContent = "دوس ⋯ فوق واختار «فتح في Safari» أو «فتح في المتصفح»، أو انسخ اللينك والصقه في Safari.";
-    } else {
-      steps.textContent = "انسخ اللينك وافتحه في متصفحك العادي (Chrome أو Safari).";
-    }
-    document.getElementById("inapp-copy").addEventListener("click", function () { copyAppLink(status); });
-    // Dismiss hides for this page view only (no storage), so it
-    // reappears on the next in-app load.
-    document.getElementById("inapp-close").addEventListener("click", function () { banner.hidden = true; });
-    banner.hidden = false;
-  }
-  setupInAppBanner();
   function showCards(show) {
     cards.forEach(function (card) { card.hidden = !show; });
   }

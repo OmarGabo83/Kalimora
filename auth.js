@@ -33,15 +33,7 @@
       /;\s*wv\)/i.test(ua) ||
       (/iphone|ipad|ipod/i.test(ua) && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua));
   }
-  const INAPP_MSG = "تسجيل الدخول بـ Google مش بيشتغل من داخل فيسبوك/إنستجرام. افتح اللينك في Chrome أو Safari الأول (دوس ⋮ أو ⋯ واختار «فتح في المتصفح»)، أو كمّل كضيف دلوقتي وتقدمك محفوظ على جهازك.";
-  function showInAppGuidance() {
-    const msg = $("#login-msg");
-    msg.dataset.keep = "1";
-    msg.textContent = INAPP_MSG;
-    const banner = document.getElementById("inapp-banner");
-    if (banner) { banner.hidden = false; banner.scrollIntoView({ behavior: "smooth", block: "start" }); }
-    renderAccount();
-  }
+  const INAPP_MSG = "تسجيل الدخول بـ Google مش بيشتغل من داخل فيسبوك/إنستجرام، فاستخدم الإيميل وكلمة السر تحت — بيشتغلوا هنا عادي.";
 
   let user = null;          // Firebase user when signed in
   let fb = null;            // loaded Firebase modules + instances
@@ -85,7 +77,7 @@
   /* ---------- account UI (topbar, home card, settings card, login) ---------- */
   function accountHTML() {
     if (user) {
-      const name = user.displayName || "متعلم Kalimora";
+      const name = user.displayName || (user.email ? user.email.split("@")[0] : "متعلم Kalimora");
       const photo = user.photoURL
         ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">`
         : `<div class="login-logo" style="width:48px;height:48px;font-size:1.4rem;margin:0;border-radius:50%">${esc(name.charAt(0))}</div>`;
@@ -101,8 +93,8 @@
         <button class="btn btn-ghost" data-action="open-login">صفحة تسجيل الدخول</button>`;
     }
     return `<p class="hint">بتستخدم التطبيق كضيف، وتقدمك محفوظ على جهازك بس.
-      سجّل دخولك بجوجل عشان تقدمك يتحفظ على حسابك ويوصلك على أي جهاز.</p>
-      <button class="btn btn-primary" data-action="open-login">تسجيل الدخول باستخدام Google</button>`;
+      سجّل دخولك بالإيميل أو بجوجل عشان تقدمك يتحفظ على حسابك ويوصلك على أي جهاز.</p>
+      <button class="btn btn-primary" data-action="open-login">تسجيل الدخول</button>`;
   }
   function renderAccount() {
     const html = accountHTML();
@@ -110,13 +102,21 @@
     $("#settings-account-body").innerHTML = html;
     const btn = $("#btn-account");
     if (user) {
-      const first = (user.displayName || "").split(" ")[0] || "حسابي";
+      const first = (user.displayName || "").split(" ")[0] || (user.email ? user.email.split("@")[0] : "حسابي");
       btn.innerHTML = (user.photoURL
         ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : "") + esc(first);
     } else {
       btn.textContent = "تسجيل الدخول";
     }
     const googleBtn = $("#btn-google-login");
+    const emailForm = $("#email-auth-form");
+    const divider = $("#login-divider-google");
+    const inApp = isInAppBrowser();
+    // Google OAuth is blocked in in-app WebViews: hide it there and let
+    // the email/password form (works everywhere) be the sign-in route.
+    googleBtn.hidden = inApp || !!user;
+    if (divider) divider.hidden = inApp || !!user;
+    if (emailForm) emailForm.hidden = !!user;
     const msg = $("#login-msg");
     if (!configured) {
       googleBtn.disabled = true;
@@ -152,7 +152,7 @@
       displayName: u.displayName || "",
       email: u.email || "",
       photoURL: u.photoURL || "",
-      provider: "google.com",
+      provider: (u.providerData && u.providerData[0] && u.providerData[0].providerId) || "password",
     };
   }
   async function pushCloud() {
@@ -161,7 +161,7 @@
     try {
       await fb.setDoc(fb.doc(fb.db, "users", user.uid), {
         profile: profileOf(user),
-        provider: "google.com",
+        provider: (u.providerData && u.providerData[0] && u.providerData[0].providerId) || "password",
         lastSeenAt: fb.serverTimestamp(),
         updatedAt: state.updatedAt || Date.now(),
         state: snapshot(state),
@@ -202,7 +202,7 @@
         // First login ever: upload whatever this device already has.
         await fb.setDoc(ref, {
           profile: profileOf(u),
-          provider: "google.com",
+          provider: (u.providerData && u.providerData[0] && u.providerData[0].providerId) || "password",
           createdAt: fb.serverTimestamp(),
           lastSeenAt: fb.serverTimestamp(),
           updatedAt: local.updatedAt || Date.now(),
@@ -225,14 +225,14 @@
           }));
           applyingCloud = false;
           await fb.setDoc(ref, {
-            profile: profileOf(u), provider: "google.com",
+            profile: profileOf(u), provider: (u.providerData && u.providerData[0] && u.providerData[0].providerId) || "password",
             lastSeenAt: fb.serverTimestamp(),
           }, { merge: true });
           syncNote = "✓ جبنا تقدمك من حسابك";
         } else {
           await fb.setDoc(ref, {
             profile: profileOf(u),
-            provider: "google.com",
+            provider: (u.providerData && u.providerData[0] && u.providerData[0].providerId) || "password",
             ...(data.createdAt ? {} : { createdAt: fb.serverTimestamp() }),
             lastSeenAt: fb.serverTimestamp(),
             updatedAt: localUpdated || Date.now(),
@@ -273,6 +273,9 @@
       getRedirectResult: authMod.getRedirectResult,
       onAuthStateChanged: authMod.onAuthStateChanged,
       signOut: authMod.signOut,
+      createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
+      signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
+      sendPasswordResetEmail: authMod.sendPasswordResetEmail,
       doc: fsMod.doc, getDoc: fsMod.getDoc, setDoc: fsMod.setDoc,
       serverTimestamp: fsMod.serverTimestamp,
     };
@@ -287,8 +290,18 @@
       msg.textContent = "قفلت نافذة تسجيل الدخول قبل ما تكمل. جرب تاني أو كمّل كضيف.";
     } else if (code === "auth/disallowed-useragent") {
       msg.textContent = INAPP_MSG;
-      const banner = document.getElementById("inapp-banner");
-      if (banner) banner.hidden = false;
+    } else if (code === "auth/invalid-email") {
+      msg.textContent = "الإيميل مش مكتوب صح. اتأكد منه وجرب تاني.";
+    } else if (code === "auth/missing-password" || code === "auth/weak-password") {
+      msg.textContent = "كلمة السر لازم تكون 6 حروف على الأقل.";
+    } else if (code === "auth/email-already-in-use") {
+      msg.textContent = "الإيميل ده مسجل قبل كده. دوس «تسجيل الدخول» بدل إنشاء حساب، أو استخدم «نسيت كلمة السر؟».";
+    } else if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+      msg.textContent = "الإيميل أو كلمة السر غلط. اتأكد وجرب تاني، ولو لسه معندكش حساب دوس «إنشاء حساب جديد».";
+    } else if (code === "auth/too-many-requests") {
+      msg.textContent = "محاولات كتير ورا بعض. استنى شوية وجرب تاني.";
+    } else if (code === "auth/operation-not-allowed") {
+      msg.textContent = "تسجيل الدخول بالإيميل لسه مش متفعل من صاحب التطبيق. كمّل كضيف دلوقتي وتقدمك محفوظ على جهازك.";
     } else if (code === "auth/unauthorized-domain") {
       msg.textContent = "الدومين ده لسه مش مضاف في إعدادات Firebase (Authorized domains). كمّل كضيف دلوقتي.";
     } else if (code === "auth/network-request-failed") {
@@ -323,7 +336,7 @@
 
   async function signIn() {
     if (!configured || user) return;
-    if (isInAppBrowser()) { showInAppGuidance(); return; }
+    if (isInAppBrowser()) { const m=$("#login-msg"); m.dataset.keep="1"; m.textContent=INAPP_MSG; const e=$("#auth-email"); if(e) e.focus(); return; }
     const btn = $("#btn-google-login");
     btn.disabled = true;
     try {
@@ -351,6 +364,49 @@
     }
   }
   $("#btn-google-login").addEventListener("click", signIn);
+
+  function emailCreds() {
+    const email = ($("#auth-email").value || "").trim();
+    const password = $("#auth-password").value || "";
+    const msg = $("#login-msg");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      msg.dataset.keep = "1"; msg.textContent = "اكتب إيميل صحيح الأول."; return null;
+    }
+    if (password.length < 6) {
+      msg.dataset.keep = "1"; msg.textContent = "كلمة السر لازم تكون 6 حروف على الأقل."; return null;
+    }
+    return { email, password };
+  }
+  async function emailAuth(mode) {
+    if (!configured || user) return;
+    const creds = emailCreds(); if (!creds) return;
+    const btns = ["#btn-email-login", "#btn-email-register", "#btn-password-reset"].map($);
+    btns.forEach((b) => (b.disabled = true));
+    try {
+      await loadFirebase();
+      const fn = mode === "register" ? fb.createUserWithEmailAndPassword : fb.signInWithEmailAndPassword;
+      const result = await fn(fb.auth, creds.email, creds.password);
+      if (result && result.user) applySignedIn(result.user, true);
+    } catch (err) { loginError(err); }
+    finally { btns.forEach((b) => (b.disabled = false)); }
+  }
+  async function resetPassword() {
+    if (!configured) return;
+    const email = ($("#auth-email").value || "").trim();
+    const msg = $("#login-msg");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      msg.dataset.keep = "1"; msg.textContent = "اكتب إيميلك فوق الأول، وبعدين دوس «نسيت كلمة السر؟»."; return;
+    }
+    try {
+      await loadFirebase();
+      await fb.sendPasswordResetEmail(fb.auth, email);
+      msg.dataset.keep = "1";
+      msg.textContent = "بعتنا لك لينك تغيير كلمة السر على إيميلك ✓ افتح الإيميل ودوس اللينك، وبعدين ارجع سجل دخولك.";
+    } catch (err) { loginError(err); }
+  }
+  $("#email-auth-form").addEventListener("submit", (e) => { e.preventDefault(); emailAuth("login"); });
+  $("#btn-email-register").addEventListener("click", () => emailAuth("register"));
+  $("#btn-password-reset").addEventListener("click", resetPassword);
 
   async function signOutUser() {
     if (!fb || !user) return;
