@@ -1,6 +1,6 @@
 /* Oxford Words service worker — offline app shell, safe updates.
    Bump CACHE_VERSION whenever shell files change. */
-const CACHE_VERSION = "oxford-words-v1";
+const CACHE_VERSION = "oxford-words-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,8 @@ const APP_SHELL = [
   "./app.js",
   "./data.js",
   "./pwa.js",
+  "./firebase-config.js",
+  "./auth.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -50,6 +52,21 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
+
+  // Firebase config: network-first, so activating sign-in takes effect
+  // on the next visit after the config is pushed (cached copy offline).
+  if (url.pathname.endsWith("/firebase-config.js")) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+          return response;
+        })
+        .catch(() => caches.match(request))
     );
     return;
   }

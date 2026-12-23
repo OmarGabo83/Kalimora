@@ -1,6 +1,8 @@
 "use strict";
 /* Oxford Words — public static version.
-   All progress lives in this browser's localStorage. Nothing is uploaded. */
+   Guest mode: all progress lives in this browser's localStorage.
+   Signed in with Google (auth.js, only when Firebase is configured):
+   a copy of the progress also syncs to the learner's own account. */
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const INTERVALS = [1, 3, 7, 14, 30, 60, 120]; // days, by stage
@@ -44,9 +46,15 @@ function defaultState() {
     freezeUsed: {},         // "YYYY-MM" -> true
     achievements: {},
     session: null,          // resumable session {queue, idx, mode, date}
+    updatedAt: 0,           // last local change (ms) — used for cloud sync merge
   };
 }
-function save() { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+function save() {
+  S.updatedAt = Date.now();
+  localStorage.setItem(LS_KEY, JSON.stringify(S));
+  // Let auth.js push to the cloud when signed in (debounced there).
+  if (window.OW_AUTH && window.OW_AUTH.onLocalSave) window.OW_AUTH.onLocalSave();
+}
 
 function customCards() {
   return S.custom.map((c) => ({ id: c.id, text: c.text, level: c.level || "B1", kind: "custom", pos: "", meaning: c.meaning, example: c.example || "", rank: 0 }));
@@ -597,7 +605,23 @@ function renderTracker() {
 }
 
 /* ---------- settings ---------- */
+/* ---------- theme (dark by default, saved per device) ---------- */
+const THEME_KEY = "oxford-words-theme";
+function currentTheme() {
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+}
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* private mode */ }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = theme === "light" ? "#f4f6fa" : "#060e1c";
+  const sel = $("#set-theme");
+  if (sel) sel.value = theme;
+}
+$("#set-theme").addEventListener("change", (e) => applyTheme(e.target.value));
+
 function renderSettings() {
+  $("#set-theme").value = currentTheme();
   $("#set-cap").value = String(S.settings.cap);
   $("#set-rate").value = String(S.settings.rate);
   $("#set-autoplay").checked = !!S.settings.autoplay;
@@ -689,6 +713,22 @@ function renderPlacement() {
 }
 $("#placement-modal").addEventListener("click", (e) => { if (e.target.id === "placement-modal") e.target.hidden = true; });
 
+/* ---------- bridge for auth.js (Google sign-in + cloud sync) ---------- */
+window.OW_APP = {
+  getState: () => S,
+  // Replace local state with the cloud copy (auth.js decides when this is safe).
+  setState: (next) => {
+    S = Object.assign(defaultState(), next);
+    localStorage.setItem(LS_KEY, JSON.stringify(S));
+    renderHome();
+    if (!$("#view-settings").hidden) renderSettings();
+    if (!$("#view-tracker").hidden) renderTracker();
+  },
+  toast,
+  showHome: () => show("home"),
+};
+
 /* ---------- init ---------- */
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
+applyTheme(currentTheme());
 renderHome();
